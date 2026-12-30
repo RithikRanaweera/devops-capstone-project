@@ -191,3 +191,54 @@ class TestAccountService(TestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.get_json(), [])
+
+    
+
+    def test_update_an_account(self):
+        """It should Update an existing Account"""
+        # Create an account
+        test_account = self._create_accounts(1)[0]
+
+        # Update the account data
+        new_data = {
+            "name": "Updated Name",
+            "email": "updated@example.com",
+            "address": "Updated Address",
+            "phone_number": "1234567890"
+        }
+
+        # Send PUT request
+        response = self.client.put(
+            f"{BASE_URL}/{test_account.id}",
+            json=new_data
+        )
+
+        # Check response
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        # Check updated data
+        data = response.get_json()
+        self.assertEqual(data["id"], test_account.id)
+        self.assertEqual(data["name"], new_data["name"])
+        self.assertEqual(data["email"], new_data["email"])
+        self.assertEqual(data["address"], new_data["address"])
+        self.assertEqual(data["phone_number"], new_data["phone_number"])
+
+    def test_update_account_not_found(self):
+        """It should return 404 when updating an Account that does not exist"""
+        new_data = {
+            "name": "Updated Name",
+            "email": "updated@example.com",
+            "address": "Updated Address",
+            "phone_number": "1234567890"
+        }
+
+        response = self.client.put(
+            f"{BASE_URL}/0",
+            json=new_data
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND
+        )
