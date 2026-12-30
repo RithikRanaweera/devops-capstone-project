@@ -163,3 +163,31 @@ class TestAccountService(TestCase):
             response.status_code,
             status.HTTP_405_METHOD_NOT_ALLOWED
         )
+
+    
+    def test_list_all_accounts(self):
+        """It should List all Accounts"""
+        # Create three accounts
+        accounts = self._create_accounts(3)
+
+        # Get all accounts
+        response = self.client.get(BASE_URL)
+
+        # Check response status
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        # Check that all three accounts are returned
+        data = response.get_json()
+        self.assertEqual(len(data), 3)
+
+        # Check that each created account is in the response
+        for account in accounts:
+            self.assertIn(account.serialize(), data)
+
+    
+    def test_list_no_accounts(self):
+        """It should return an empty list when there are no Accounts"""
+        response = self.client.get(BASE_URL)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.get_json(), [])
