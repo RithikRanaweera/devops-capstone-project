@@ -37,7 +37,7 @@ class TestAccountService(TestCase):
         app.logger.setLevel(logging.CRITICAL)
 
         talisman.force_https = False
-        
+
         init_db(app)
 
     @classmethod
@@ -295,3 +295,12 @@ class TestAccountService(TestCase):
         assert response.headers['X-Content-Type-Options'] == 'nosniff'
         assert response.headers['Content-Security-Policy'] == "default-src 'self'; object-src 'none'"
         assert response.headers['Referrer-Policy'] == 'strict-origin-when-cross-origin'
+
+    def test_cors_headers(self):
+        """It should have CORS headers"""
+        response = app.test_client().get(
+            "/",
+            environ_overrides=HTTPS_ENVIRON
+        )
+
+        assert response.headers['Access-Control-Allow-Origin'] == '*'
